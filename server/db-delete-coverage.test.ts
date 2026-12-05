@@ -52,7 +52,7 @@ function declaredTables(src: string): TableInfo[] {
 /** The tables a delete function removes, by their Drizzle variable name. */
 function tablesDeletedIn(fnName: string): Set<string> {
   const match = new RegExp(
-    `export async function ${fnName}\\([\\s\\S]*?\\n\\}\\n`,
+    `export async function ${fnName}\\([\\s\\S]*?\\r?\\n\\}\\r?\\n`,
   ).exec(db);
   if (!match) return new Set();
   return new Set(Array.from(match[0].matchAll(/tx\.delete\((\w+)\)/g)).map((m) => m[1]));
