@@ -85,7 +85,7 @@ describe("deleting a user cleans up after them", () => {
   });
 
   it("runs in a transaction", () => {
-    const match = /export async function deleteUserAccount\([\s\S]*?\}\n/.exec(db);
+    const match = /export async function deleteUserAccount\([\s\S]*?\}\r?\n/.exec(db);
     expect(match?.[0]).toContain("withTransaction");
   });
 });
@@ -112,7 +112,7 @@ describe("deleting a persona cleans up after it", () => {
   });
 
   it("runs in a transaction", () => {
-    const match = /export async function deletePersona\([\s\S]*?\}\n/.exec(db);
+    const match = /export async function deletePersona\([\s\S]*?\}\r?\n/.exec(db);
     expect(match?.[0]).toContain("withTransaction");
   });
 });

@@ -8,6 +8,7 @@ import { decodeVoiceBase64, transcribeForUser, voiceFailure } from "./voice/serv
 import { getVoiceConfig, isVoiceConfigCurrent } from "./voice/config";
 import { getSceneGenerationSnapshot } from "./db";
 import { proactiveRouter } from "./proactive/router";
+import { mobileRouter } from "./mobile/router";
 import { runtimeService } from "./proactive";
 import { memoryRouter } from "./memory-review/memory-router";
 import { memoryReviewRouter } from "./memory-review/router";
@@ -291,7 +292,7 @@ async function assertRoleplayMembersReady(personaIds: number[], userId: number) 
 /**
  * 频道推进状态（进程内）的形状。
  *
- * 自用版这里读 QQ 端 `/R` 的服务端推进；书中人第 5 批没有 QQ 服务端推进，
+ * 当前分支暂未接入 QQ 端 `/R` 的服务端推进，
  * advanceStatus 在归属校验后恒返回 null。保留这个形状是为了让 Roleplay.tsx 的
  * `advanceStatusQuery.data?.channelId / .running / .continuous...` 仍然可编译。
  */
@@ -320,6 +321,7 @@ function cancelledRoleplayTurn(channelId: number, personaId?: number): RunRolepl
 }
 
 export const appRouter = router({
+  mobile: mobileRouter,
   voiceConfig: voiceConfigRouter,
   proactive: proactiveRouter,
   sourceLibrary: sourceLibraryRouter,

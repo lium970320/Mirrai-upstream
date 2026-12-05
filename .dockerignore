@@ -13,3 +13,8 @@ uploads
 docs
 README.md
 README.en.md
+first-run-credentials.txt
+.live-wechat-state.json
+.live-test
+live-wechat-qr.png
+live-wechat-qr-url.txt

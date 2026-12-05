@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import os from "os";
@@ -84,9 +85,24 @@ describe("bootstrapAdminAccount", () => {
     const credentialsPath = path.join(dataRoot, "first-run-credentials.txt");
     expect(fs.existsSync(credentialsPath)).toBe(true);
 
-    // The mode has to be 0600 — the file holds a working password.
-    const mode = fs.statSync(credentialsPath).mode & 0o777;
-    expect(mode).toBe(0o600);
+    if (process.platform === "win32") {
+      const permissions = JSON.parse(execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `
+        $ErrorActionPreference = 'Stop'
+        Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1')
+        $acl = Get-Acl -LiteralPath $env:MIRRAI_CREDENTIALS_PATH
+        $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+        $rules = @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]))
+        @{ protected = $acl.AreAccessRulesProtected;
+           ownerMatches = $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -eq $sid.Value;
+           ruleCount = $rules.Count;
+           otherAllowed = @($rules | Where-Object { $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -ne $sid.Value }).Count;
+           inherited = @($rules | Where-Object { $_.IsInherited }).Count
+        } | ConvertTo-Json -Compress
+      `], { env: { ...process.env, MIRRAI_CREDENTIALS_PATH: credentialsPath }, encoding: "utf8", windowsHide: true }).trim());
+      expect(permissions).toMatchObject({ protected: true, ownerMatches: true, ruleCount: 1, otherAllowed: 0, inherited: 0 });
+    } else {
+      expect(fs.statSync(credentialsPath).mode & 0o777).toBe(0o600);
+    }
 
     const contents = fs.readFileSync(credentialsPath, "utf-8");
     expect(contents).toContain("admin");

@@ -7,15 +7,16 @@
  * all, this creates a local administrator and writes its credentials to a
  * file the operator can read.
  *
- * Set `MIRRAI_BOOTSTRAP_ADMIN=manual` to disable this and require
- * registration through the UI instead.
+ * For manual first-run setup, set `MIRRAI_BOOTSTRAP_ADMIN=manual` and enable
+ * registration on the local instance.
  */
 import { randomBytes } from "crypto";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import path from "path";
 import { ENV } from "../_core/env";
 import { hashPassword } from "../_core/password";
 import * as db from "../db";
+import { writeCredentialsFile } from "./credentials-file";
 
 const ADMIN_USERNAME = "admin";
 const PASSWORD_LENGTH = 16;
@@ -53,8 +54,8 @@ export interface BootstrapResult {
 /**
  * Creates the first administrator when the instance has no users.
  *
- * Never throws: a failure here must not stop the server from booting — the
- * operator can still register through the UI.
+ * Never throws: an instance with existing accounts should still start so that
+ * the operator can diagnose a first-run failure.
  */
 export async function bootstrapAdminAccount(): Promise<BootstrapResult> {
   if (ENV.bootstrapAdmin === "manual") {
@@ -94,11 +95,11 @@ export async function bootstrapAdminAccount(): Promise<BootstrapResult> {
       "",
     ].join("\n");
 
-    writeFileSync(credentialsPath, contents, { mode: 0o600 });
+    writeCredentialsFile(credentialsPath, contents);
 
     console.log("");
     console.log("  ┌──────────────────────────────────────────────┐");
-    console.log("  │  Mirrai 已创建本地管理员账号                  │");
+    console.log("  │  Mirrai 已创建本地管理员账号                   │");
     console.log("  │  A local administrator account was created    │");
     console.log("  └──────────────────────────────────────────────┘");
     console.log(`     用户名 / Username: ${ADMIN_USERNAME}`);

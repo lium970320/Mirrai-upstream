@@ -20,3 +20,16 @@ __pycache__/
 
 # 界面阶段预览构建产物
 /ui-preview-dist/
+.env.*
+!.env.example
+/first-run-credentials.txt
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

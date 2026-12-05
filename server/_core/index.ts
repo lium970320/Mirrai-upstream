@@ -15,11 +15,15 @@ import { registerChatStreamRoute } from "../chat/stream-route";
 import { bootstrapAdminAccount } from "../bootstrap/bootstrap";
 import { migrateLegacyTTSFiles } from "./tts";
 import { registerQqRoutes } from "../channels/qq";
+import { registerMobileRoutes } from "../mobile/routes";
+import { attachMobileWsHub } from "../mobile/ws-hub";
+import { setMobileHttpPort, startMobileDiscoveryServer } from "../mobile/network";
+import { stopMobileTurn } from "../mobile/chat";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
-    server.listen(port, () => {
+    server.listen(port, ENV.listenHost, () => {
       server.close(() => resolve(true));
     });
     server.on("error", () => resolve(false));
@@ -49,6 +53,10 @@ async function startServer() {
   app.use("/api", csrfGuard);
 
   registerAuthRoutes(app);
+  registerMobileRoutes(app);
+  if (ENV.mobileEnabled) {
+    attachMobileWsHub(server, (userId, deviceId, personaId) => stopMobileTurn(userId, personaId, deviceId));
+  }
 
   app.use(
     "/api/trpc",
@@ -75,18 +83,22 @@ async function startServer() {
     console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
   }
 
-  server.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}/`);
+  // Create the initial local account before any registration request can arrive.
+  await bootstrapAdminAccount().catch((error) =>
+    console.error("[Bootstrap] First-run setup failed:", error),
+  );
+
+  setMobileHttpPort(port);
+  server.listen(port, ENV.listenHost, () => {
+    const discovery = startMobileDiscoveryServer();
+    if (discovery) server.once("close", () => discovery.close());
+    const host = ENV.listenHost.includes(":") ? `[${ENV.listenHost}]` : ENV.listenHost;
+    console.log(`Server running on http://${host}:${port}/`);
   });
 
   // Move pre-scoped TTS files out of the shared folder.
   await migrateLegacyTTSFiles().catch((e) =>
     console.warn("[TTS] Legacy audio migration failed:", e),
-  );
-
-  // Create the first administrator on an empty instance.
-  await bootstrapAdminAccount().catch((e) =>
-    console.error("[Bootstrap] First-run setup failed:", e),
   );
 
   // Collection jobs: mirror every state change into the database, and mark
