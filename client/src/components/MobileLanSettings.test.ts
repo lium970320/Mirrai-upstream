@@ -38,7 +38,7 @@ describe("手机直连设置", () => {
       data: {
         enabled: true,
         isLanListening: true,
-        discoveryPort: 30003,
+        discoveryPort: 30002,
         lanUrls: [reportedOrigin, "http://127.0.0.1:3000", "https://example.test/unrelated"],
         primaryLanUrl: "https://example.test",
         proactiveTargetMode: "qq_first",
@@ -49,7 +49,7 @@ describe("手机直连设置", () => {
     });
     const markup = renderToStaticMarkup(React.createElement(MobileLanSettings));
     expect(markup).toContain(`href="${reportedOrigin}/api/mobile/download/apk"`);
-    expect(markup).toContain("30003");
+    expect(markup).toContain("30002");
     expect(markup).toContain("人物已授权的 QQ 渠道");
     expect(markup).not.toContain("127.0.0.1");
     expect(markup).not.toContain("example.test");

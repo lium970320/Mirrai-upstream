@@ -155,7 +155,7 @@ export default function MobileLanSettings() {
         <p className="text-sm text-muted-foreground">
           {data.isLanListening ? `已启用局域网监听，${data.onlineCount} 台已配对设备在线。` :
             "当前仅监听本机。设置 APP_HOST 为可从同一 Wi-Fi 访问的本机地址后重启服务。"}
-          {" "}自动发现使用 UDP {data.discoveryPort ?? 30003}。
+          {" "}自动发现使用 UDP {data.discoveryPort ?? 30002}。
         </p>
         {canPair && (
           <label className="block space-y-1 text-sm">
